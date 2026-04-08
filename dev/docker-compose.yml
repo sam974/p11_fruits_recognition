@@ -1,0 +1,20 @@
+version: '3'
+services:
+  spark-master:
+    build: . # <-- La magie opère ici ! Docker va lire le Dockerfile
+    environment:
+      - SPARK_MODE=master
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - ./extraction_features.py:/app/extraction_features.py
+      - ../data/fruits_360:/data/fruits_360
+
+  spark-worker:
+    build: . # L'ouvrier utilise la même image sur-mesure
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+    volumes:
+      - /data/fruits_360:/data/fruits_360
